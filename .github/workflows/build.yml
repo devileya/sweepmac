@@ -9,14 +9,14 @@ jobs:
   build:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Show toolchain
         run: swift --version
       - name: Build (Apple silicon and Intel)
         run: swift build -c release --arch arm64 --arch x86_64
       - name: Package the app
         run: ./build-app.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: SweepMac-${{ github.sha }}
           path: SweepMac.app

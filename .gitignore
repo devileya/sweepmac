@@ -1,0 +1,17 @@
+# Build output
+.build/
+build/
+dist/
+SweepMac.app/
+*.mp4
+
+# Local notes and screenshots kept off the public repo
+MECHANICS.md
+mechanics.json
+shots/
+
+# HyperFrames scratch files
+docs/demo/.hyperframes/
+docs/demo/node_modules/
+
+.DS_Store

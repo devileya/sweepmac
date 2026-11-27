@@ -1,0 +1,39 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build SweepMac and publish it as a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and zip
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          make release VERSION="$VERSION"
+          shasum -a 256 "dist/SweepMac-$VERSION.zip" | tee dist/SHA256.txt
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SUM="$(cut -d' ' -f1 dist/SHA256.txt)"
+          cat > notes.md <<NOTES
+          ## Install
+
+          1. Download **SweepMac-$VERSION.zip** below and open it.
+          2. Move **SweepMac.app** to your Applications folder.
+          3. The app isn't notarized by Apple, so the first time macOS blocks it. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to SweepMac.
+
+          Needs macOS 14 or later. Runs on Apple silicon and Intel Macs.
+
+          SHA-256: \`$SUM\`
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "dist/SweepMac-$VERSION.zip" \
+            --title "SweepMac $VERSION" --notes-file notes.md --verify-tag

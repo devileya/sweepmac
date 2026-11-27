@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* SweepMac's own palette: graphite base lit by the Checkup orchid. */
+      :root {
+        --ground: #0b0c10;
+        --ink: #f4f3f8;
+        --dim: rgba(244, 243, 248, 0.62);
+        --orchid: #b45cff;
+        --orchid-soft: #d6a6ff;
+        --mint: #2fd27a;
+        --font-display: "SF Pro Rounded", "SF Pro Display", -apple-system, system-ui, sans-serif;
+        --font-body: "SF Pro Text", -apple-system, system-ui, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--ground); color: var(--ink); font-family: var(--font-body);
+      }
+      #root { position: relative; width: 1920px; height: 1080px; }
+      .clip { position: absolute; inset: 0; }
+
+      /* Backdrop */
+      #bg {
+        background:
+          radial-gradient(900px 620px at 88% -6%, rgba(180, 92, 255, 0.34), rgba(180, 92, 255, 0) 70%),
+          radial-gradient(760px 520px at 8% 112%, rgba(110, 107, 255, 0.20), rgba(110, 107, 255, 0) 70%),
+          var(--ground);
+      }
+
+      /* Title card */
+      #s-title .stack {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 26px;
+      }
+      #s-title img { width: 220px; height: 220px; }
+      #s-title h1 {
+        font-family: var(--font-display); font-weight: 700; font-size: 112px; letter-spacing: -0.035em;
+      }
+      #s-title p { font-size: 34px; color: var(--dim); letter-spacing: -0.01em; }
+
+      /* Window scenes */
+      .caption-row {
+        position: absolute; top: 34px; left: 0; right: 0; height: 64px;
+        display: flex; justify-content: center;
+      }
+      .caption {
+        position: absolute; height: 60px; padding: 0 28px; border-radius: 30px;
+        display: flex; align-items: center; gap: 14px;
+        font-size: 28px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap;
+        background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .caption i {
+        width: 12px; height: 12px; border-radius: 6px; background: var(--orchid);
+        box-shadow: 0 0 14px rgba(180, 92, 255, 0.9);
+      }
+      .caption.mint i { background: var(--mint); box-shadow: 0 0 14px rgba(47, 210, 122, 0.9); }
+      #win {
+        position: absolute; left: 280px; top: 120px; width: 1360px; height: 876px;
+        border-radius: 22px; overflow: hidden;
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.10);
+        background: #0b0c10;
+      }
+      #win img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+      /* Notch scene */
+      #desk {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(1200px 800px at 50% 120%, rgba(180, 92, 255, 0.28), rgba(180, 92, 255, 0) 70%),
+          linear-gradient(180deg, #17121f 0%, #0b0c10 100%);
+      }
+      #menubar {
+        position: absolute; left: 0; right: 0; top: 0; height: 52px;
+        background: rgba(255, 255, 255, 0.07); border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .mb-left, .mb-right {
+        position: absolute; top: 0; height: 52px; display: flex; align-items: center; gap: 26px;
+        font-size: 21px; color: rgba(255, 255, 255, 0.86);
+      }
+      .mb-left { left: 30px; }
+      .mb-left b { font-weight: 700; }
+      .mb-right { right: 30px; }
+      .mb-dot { width: 22px; height: 22px; border-radius: 6px; border: 2px solid rgba(255, 255, 255, 0.7); }
+      #strip { position: absolute; top: 0; left: 705px; width: 510px; height: 56px; }
+      #panel {
+        position: absolute; top: 72px; left: 643px; width: 634px; height: 799px;
+        border-radius: 26px; overflow: hidden;
+        box-shadow: 0 40px 120px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+      #panel img { width: 100%; height: 100%; }
+      #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 48px; }
+      #ripple {
+        position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 32px;
+        border: 3px solid rgba(214, 166, 255, 0.9);
+      }
+      #notch-caption { position: absolute; left: 0; right: 0; bottom: 64px; height: 64px; display: flex; justify-content: center; }
+      #notch-caption .caption { position: relative; }
+
+      /* End card */
+      #s-end .stack {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 22px;
+      }
+      #s-end img { width: 150px; height: 150px; }
+      #s-end h2 { font-family: var(--font-display); font-weight: 700; font-size: 88px; letter-spacing: -0.03em; }
+      #s-end p { font-size: 30px; color: var(--dim); }
+      #s-end .tags { display: flex; gap: 14px; margin-top: 6px; }
+      #s-end .tags span {
+        font-size: 28px; padding: 10px 24px; border-radius: 26px;
+        background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21.2" data-width="1920" data-height="1080">
+      <div id="bg" class="clip" data-start="0" data-duration="21.2" data-track-index="0"></div>
+
+      <section id="s-title" class="clip" data-start="0" data-duration="3.4" data-track-index="1">
+        <div class="stack">
+          <img id="t-icon" src="assets/icon.png" alt="" />
+          <h1 id="t-name">SweepMac</h1>
+          <p id="t-line">A cleaner and system monitor for your Mac</p>
+        </div>
+      </section>
+
+      <section id="s-window" class="clip" data-start="3.0" data-duration="11.2" data-track-index="2">
+        <div class="caption-row">
+          <div class="caption" id="c1"><i></i>Scan your Mac in one click</div>
+          <div class="caption" id="c2"><i></i>Checks junk, startup items, apps and large files</div>
+          <div class="caption" id="c3"><i></i>Everything it found, in one place</div>
+          <div class="caption mint" id="c4"><i></i>Clear caches and logs that apps rebuild anyway</div>
+        </div>
+        <div id="win">
+          <img id="w1" src="assets/intro.png" alt="" />
+          <img id="w2" src="assets/scanning.png" alt="" />
+          <img id="w3" src="assets/checkup.png" alt="" />
+          <img id="w4" src="assets/cleanup.png" alt="" />
+        </div>
+      </section>
+
+      <section id="s-notch" class="clip" data-start="13.8" data-duration="4.9" data-track-index="3">
+        <div id="desk">
+          <div id="menubar" data-layout-ignore>
+            <div class="mb-left"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span></div>
+            <div class="mb-right"><div class="mb-dot"></div><div class="mb-dot"></div><span>Fri 9:41</span></div>
+          </div>
+          <img id="strip" src="assets/notch.png" alt="" />
+          <div id="panel"><img src="assets/panel.png" alt="" /></div>
+          <div id="ripple"></div>
+          <svg id="cursor" viewBox="0 0 34 48">
+            <path d="M3 2 L3 38 L12 30 L18 44 L24 41 L18 28 L30 28 Z" fill="#ffffff" stroke="#111" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+          <div id="notch-caption">
+            <div class="caption" id="c5"><i></i>CPU and memory, right beside the notch</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s-end" class="clip" data-start="18.6" data-duration="2.6" data-track-index="4">
+        <div class="stack">
+          <img id="e-icon" src="assets/icon.png" alt="" />
+          <h2 id="e-name">SweepMac</h2>
+          <div class="tags" id="e-tags"><span>Free</span><span>macOS 14 or later</span><span>Apple silicon and Intel</span></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const ease = "power3.out";
+
+      // Title card: on screen from the first frame (the GIF's thumbnail), then leaves
+      tl.to("#s-title .stack", { opacity: 0, y: -40, duration: 0.45, ease: "power2.in" }, 2.9);
+
+      // Window: rises in, then its screen changes three times with matching captions
+      tl.fromTo("#win", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease }, 3.05);
+      ["#w2", "#w3", "#w4"].forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.inOut" }, 5.6 + i * 2.5);
+      });
+      const caps = ["#c1", "#c2", "#c3", "#c4"];
+      caps.forEach((id, i) => {
+        tl.fromTo(id, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease }, 3.35 + i * 2.5 + (i ? 0.05 : 0));
+        if (i < caps.length - 1) tl.to(id, { opacity: 0, y: -14, duration: 0.3, ease: "power2.in" }, 5.45 + i * 2.5);
+      });
+      tl.to("#win", { opacity: 0, y: -40, scale: 0.97, duration: 0.45, ease: "power2.in" }, 13.6);
+      tl.to("#c4", { opacity: 0, duration: 0.3 }, 13.6);
+
+      // Notch: desktop fades in, strip widens out of the notch, pointer clicks it, panel drops
+      tl.fromTo("#desk", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 13.8);
+      tl.fromTo("#strip", { scaleX: 0.55, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.6, ease: "back.out(1.6)", transformOrigin: "50% 0%" }, 14.05);
+      tl.fromTo("#c5", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease }, 14.3);
+      tl.fromTo("#cursor", { x: 1300, y: 520, opacity: 0 }, { x: 760, y: 22, opacity: 1, duration: 1.0, ease: "power2.inOut" }, 14.5);
+      tl.fromTo("#ripple", { x: 735, y: -4, scale: 0.3, opacity: 0.9 }, { scale: 1.3, opacity: 0, duration: 0.5, ease: "power1.out" }, 15.55);
+      tl.fromTo("#panel", { opacity: 0, y: -24, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease, transformOrigin: "50% 0%" }, 15.65);
+      tl.to("#cursor", { x: 1120, y: 300, duration: 0.8, ease: "power2.inOut" }, 16.0);
+      tl.to("#desk", { opacity: 0, duration: 0.4, ease: "power2.in" }, 18.3);
+
+      // End card
+      tl.fromTo("#e-icon", { opacity: 0, scale: 0.88 }, { opacity: 1, scale: 1, duration: 0.5, ease }, 18.65);
+      tl.fromTo("#e-name", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease }, 18.8);
+      tl.fromTo("#e-tags", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease }, 18.95);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

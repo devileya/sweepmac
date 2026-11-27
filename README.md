@@ -50,8 +50,8 @@ Both open the same panel, with CPU, memory, storage, battery, network and Trash 
 
 ## Install
 
-1. Download **SweepMac-x.y.z.zip** from the [latest release](https://github.com/devileya/sweepmac/releases/latest) and open it.
-2. Move **SweepMac.app** to your Applications folder.
+1. Download **SweepMac-x.y.z.dmg** from the [latest release](https://github.com/devileya/sweepmac/releases/latest) and open it.
+2. Drag **SweepMac** onto the **Applications** shortcut in the window that opens. (A zip of the same app is there too.)
 3. SweepMac isn't notarized by Apple, so macOS blocks it the first time. Open **System Settings → Privacy & Security**,
    scroll down and click **Open Anyway** next to SweepMac.
 
@@ -78,7 +78,7 @@ make                      # builds a universal SweepMac.app in this folder
 open SweepMac.app
 ```
 
-`make release VERSION=1.2.0` also writes `dist/SweepMac-1.2.0.zip`.
+`make release VERSION=1.2.0` also writes `dist/SweepMac-1.2.0.dmg` and `dist/SweepMac-1.2.0.zip`.
 
 ### Project layout
 
@@ -95,7 +95,7 @@ open SweepMac.app
 ## Releases
 
 Releases are built by GitHub Actions. Push a version tag and the
-[Release workflow](.github/workflows/release.yml) builds the universal app on a macOS runner, zips it and publishes it:
+[Release workflow](.github/workflows/release.yml) builds the universal app on a macOS runner, packs it as a disk image and a zip, and publishes both:
 
 ```sh
 git tag v1.0.1
